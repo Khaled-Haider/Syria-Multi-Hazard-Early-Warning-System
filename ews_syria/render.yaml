@@ -2,13 +2,9 @@ services:
   - type: web
     name: ews-syria
     runtime: docker
-    plan: free                    # free plan (sleeps after ~15 min inactivity)
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    # Override the start command so it:
-    # 1. runs migrations
-    # 2. loads demo data
-    # 3. listens on the port Render gives us ($PORT)
+    plan: free
+    dockerfilePath: ./ews_syria/Dockerfile
+    dockerContext: ./ews_syria
     dockerCommand: >
       /bin/sh -c "python manage.py migrate --noinput &&
       python manage.py seed_demo --no-demo || true &&
@@ -21,7 +17,7 @@ services:
       --access-logfile -"
     envVars:
       - key: DJANGO_SECRET_KEY
-        generateValue: true       # Render creates a strong secret for you
+        generateValue: true
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_ALLOWED_HOSTS
