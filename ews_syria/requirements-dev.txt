@@ -1,3 +1,0 @@
--r requirements.txt
-locust>=2.20
-waitress>=3.0
