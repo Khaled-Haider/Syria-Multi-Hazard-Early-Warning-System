@@ -1,0 +1,33 @@
+<section class="panel" aria-label="{{ knowledge.title_en }}: risk knowledge and indicators">
+  <h2>{{ knowledge.title_en }} <span lang="ar" dir="rtl" class="muted-inline">{{ knowledge.title_ar }}</span></h2>
+
+  <details class="kn" open>
+    <summary>Risk knowledge: causes, impacts and targeting</summary>
+    <dl class="ctx">
+      {% for label, text in knowledge.context %}<dt>{{ label }}</dt><dd>{{ text }}</dd>{% endfor %}
+    </dl>
+    {% if knowledge.context_note %}<p class="small">{{ knowledge.context_note }}</p>{% endif %}
+    <h3>Exposure and vulnerability indicators (for targeting)</h3>
+    <div class="scroll"><table class="kt">
+      <thead><tr><th>Indicator</th><th>Unit or description</th><th>Why it matters for action</th></tr></thead>
+      <tbody>{% for name, unit, why in knowledge.exposure %}<tr><td>{{ name }}</td><td>{{ unit }}</td><td>{{ why }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+
+  <details class="kn" open>
+    <summary>{{ knowledge.hazard_en }} indicators and monitoring</summary>
+    <div class="scroll"><table class="kt">
+      <thead><tr><th>Time horizon</th><th>Indicator</th><th>What it tells us</th>{% if knowledge.show_frequency %}<th>Update frequency</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for i in knowledge.indicators %}
+      <tr>
+        <td>{{ i.horizon }}</td>
+        <td>{{ i.indicator }}{% if i.drives_alert %} <span class="badge">Scored on this dashboard</span>{% endif %}</td>
+        <td>{{ i.tells }}</td>{% if knowledge.show_frequency %}<td>{{ i.frequency }}</td>{% endif %}
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="small">Only the indicator marked "Scored on this dashboard" currently drives alert levels. The others are listed for monitoring and are not yet connected to data. {{ knowledge.notes.thresholds }}</p>
+  </details>
+</section>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="pagehead">
+  <h1>National overview <span lang="ar" dir="rtl">نظرة وطنية</span></h1>
+  <p class="muted">Updated {{ now|date:"j F Y, H:i" }} · Data shown is synthetic demo data until real feeds are connected.</p>
+</section>
+
+<section class="statusbar" aria-label="Active alerts by level">
+  <div class="bar" role="img" aria-label="{{ total_alerts }} active alerts">
+    {% for c in counts %}{% if c.n %}<span class="seg seg-{{ c.slug }}" style="flex:{{ c.n }}"></span>{% endif %}{% endfor %}
+    {% if not total_alerts %}<span class="seg seg-normal" style="flex:1"></span>{% endif %}
+  </div>
+  <div class="bar-key">
+    <strong>{{ total_alerts }} active alert{{ total_alerts|pluralize }}</strong>
+    {% for c in counts %}<span><i class="pip pip-{{ c.slug }}"></i>{{ c.n }} {{ c.label }}</span>{% endfor %}
+  </div>
+</section>
+
+<div class="split">
+  <section class="panel">
+    <h2>Highest alert level by governorate</h2>
+    <div id="map" class="map" data-tiles="{{ tile_url }}" data-attribution="{{ tile_attribution }}" data-url="{% url 'api_map' %}" data-boundaries="{% url 'api_boundaries' %}"></div>
+  </section>
+  <section class="panel">
+    <h2>Most severe active alerts</h2>
+    {% include "partials/alert_list.html" with alerts=recent_alerts %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Hazard × governorate matrix</h2>
+  <p class="muted">Each square is the highest active alert level for that hazard in that governorate. Select a hazard to open its detail page.</p>
+  <div class="scroll">
+  <table class="matrix">
+    <thead>
+      <tr><th></th>{% for g in govs %}<th class="col"><span>{{ g.name_en }}</span></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <th scope="row"><a href="{% url 'hazard_detail' r.hazard.code %}">{{ r.hazard.name_en }}</a></th>
+        {% for c in r.cells %}
+        <td><a class="cell cell-{{ c.slug }}" href="{% url 'hazard_detail' r.hazard.code %}"
+               title="{{ r.hazard.name_en }} – {{ c.gov.name_en }}: {{ c.slug|capfirst }}"><span class="sr">{{ c.slug }}</span></a></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>EWS.initMap("map", document.getElementById("map").dataset.url);</script>
+{% endblock %}
